@@ -1,0 +1,156 @@
+// =============================================================================
+// Database 4: Chinnaswami_Muthuswami_Venugopal_Iyer
+// Display Name: Chinnaswami Muthuswami Venugopal Iyer
+// Domain      : Digital Library Management System (books, members)
+// Language    : Pure MQL (MongoDB Query Language)
+// Note        : Spaces replaced with '_' because MongoDB forbids spaces in DB
+//               names (37 bytes; within MongoDB's 64-byte limit).
+// =============================================================================
+
+// Select / create database
+use Chinnaswami_Muthuswami_Venugopal_Iyer
+
+// Reset collections (optional - for clean re-runs)
+db.books.drop()
+db.members.drop()
+
+// -----------------------------------------------------------------------------
+// [C] CREATE OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) insertMany - Insert 4 books
+db.books.insertMany([
+  {
+    isbn: "978-0132350884",
+    title: "Clean Code",
+    author: "Robert C. Martin",
+    genre: "Software Engineering",
+    year: 2008,
+    copiesTotal: 5,
+    copiesAvailable: 3
+  },
+  {
+    isbn: "978-0134685991",
+    title: "Effective Java",
+    author: "Joshua Bloch",
+    genre: "Programming",
+    year: 2018,
+    copiesTotal: 4,
+    copiesAvailable: 4
+  },
+  {
+    isbn: "978-1491950357",
+    title: "Designing Data-Intensive Applications",
+    author: "Martin Kleppmann",
+    genre: "Databases",
+    year: 2017,
+    copiesTotal: 6,
+    copiesAvailable: 2
+  },
+  {
+    isbn: "978-0262033848",
+    title: "Introduction to Algorithms",
+    author: "Thomas H. Cormen",
+    genre: "Computer Science",
+    year: 2009,
+    copiesTotal: 3,
+    copiesAvailable: 0
+  }
+])
+
+// 2) insertMany - Insert 3 library members
+db.members.insertMany([
+  {
+    memberId: "M301",
+    name: "Divya Nair",
+    membership: "premium",
+    borrowedBooks: [
+      { isbn: "978-1491950357", dueDate: "2027-01-05" },
+      { isbn: "978-0132350884", dueDate: "2027-01-10" }
+    ],
+    finesDue: 0
+  },
+  {
+    memberId: "M302",
+    name: "Siddharth Jain",
+    membership: "standard",
+    borrowedBooks: [
+      { isbn: "978-0262033848", dueDate: "2026-12-20" }
+    ],
+    finesDue: 150
+  },
+  {
+    memberId: "M303",
+    name: "Tanvi Kulkarni",
+    membership: "standard",
+    borrowedBooks: [],
+    finesDue: 0
+  }
+])
+
+// -----------------------------------------------------------------------------
+// [R] READ OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) Case-insensitive regex search for 'data' in book titles ($regex)
+db.books.find(
+  { title: { $regex: "data", $options: "i" } },
+  { _id: 0, isbn: 1, title: 1, author: 1, copiesAvailable: 1 }
+)
+
+// 2) Books published after 2010 with available copies > 0
+db.books.find(
+  { year: { $gt: 2010 }, copiesAvailable: { $gt: 0 } },
+  { _id: 0, title: 1, year: 1, copiesAvailable: 1 }
+).sort({ year: -1 })
+
+// 3) Members currently borrowing ISBN 978-1491950357 ($elemMatch)
+db.members.find(
+  { borrowedBooks: { $elemMatch: { isbn: "978-1491950357" } } },
+  { _id: 0, memberId: 1, name: 1, membership: 1, borrowedBooks: 1 }
+)
+
+// -----------------------------------------------------------------------------
+// [U] UPDATE OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) Decrement available copies of Effective Java ($inc)
+db.books.updateOne(
+  { isbn: "978-0134685991", copiesAvailable: { $gt: 0 } },
+  { $inc: { copiesAvailable: -1 } }
+)
+
+// 2) Add borrowed book entry to member M303 ($push)
+db.members.updateOne(
+  { memberId: "M303" },
+  { $push: { borrowedBooks: { isbn: "978-0134685991", dueDate: "2027-01-12" } } }
+)
+
+// 3) Clear fine ($set) and pop last returned book from M302 ($pop)
+db.members.updateOne(
+  { memberId: "M302" },
+  { $set: { finesDue: 0 }, $pop: { borrowedBooks: 1 } }
+)
+
+// 4) Schema migration: rename 'finesDue' to 'pendingFine' across all members
+db.members.updateMany(
+  {},
+  { $rename: { finesDue: "pendingFine" } }
+)
+
+// -----------------------------------------------------------------------------
+// [D] DELETE OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) Delete out-of-stock book (copiesAvailable = 0)
+db.books.deleteOne({ copiesAvailable: 0 })
+
+// Verify final state
+db.books.countDocuments()
+db.members.countDocuments()
+db.books.find({}, { _id: 0, title: 1, genre: 1, copiesAvailable: 1 }).sort({ title: 1 })
+db.members.find({}, { _id: 0, memberId: 1, name: 1, membership: 1, pendingFine: 1 }).sort({ memberId: 1 })
+
+// Optional lab cleanup commands:
+// db.books.drop()
+// db.dropDatabase()
