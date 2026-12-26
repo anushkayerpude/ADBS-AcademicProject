@@ -1,0 +1,191 @@
+// =============================================================================
+// Database 1: Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya
+// Display Name: Prabhakarna Sripalawardhana Atapattu Jayasuriya
+// Domain      : University Management System (courses, students)
+// Language    : Pure MQL (MongoDB Query Language)
+// Note        : Spaces replaced with '_' because MongoDB forbids spaces in DB
+//               names (47 bytes; within MongoDB's 64-byte limit).
+// =============================================================================
+
+// Select / create database
+use Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya
+
+// Reset collections (optional - for clean re-runs)
+db.courses.drop()
+db.students.drop()
+
+// -----------------------------------------------------------------------------
+// [C] CREATE OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) insertMany - Insert 3 courses
+db.courses.insertMany([
+  {
+    courseCode: "CS501",
+    title: "Advanced Database Systems",
+    department: "Computer Science",
+    credits: 4,
+    instructor: "Dr. Meera Kulkarni",
+    maxCapacity: 60,
+    enrolledCount: 48
+  },
+  {
+    courseCode: "CS502",
+    title: "Distributed Systems",
+    department: "Computer Science",
+    credits: 4,
+    instructor: "Prof. Arjun Deshmukh",
+    maxCapacity: 50,
+    enrolledCount: 42
+  },
+  {
+    courseCode: "DS503",
+    title: "Machine Learning Foundations",
+    department: "Data Science",
+    credits: 3,
+    instructor: "Dr. Kavita Nair",
+    maxCapacity: 55,
+    enrolledCount: 51
+  }
+])
+
+// 2) insertOne - Insert 1 student
+db.students.insertOne({
+  studentId: "S101",
+  name: "Aarav Sharma",
+  email: "aarav.sharma@university.edu",
+  department: "Computer Science",
+  semester: 5,
+  cgpa: 8.9,
+  enrolledCourses: ["CS501", "CS502"],
+  address: { city: "Pune", state: "Maharashtra", zip: "411001" },
+  active: true
+})
+
+// 3) insertMany - Insert 4 more students
+db.students.insertMany([
+  {
+    studentId: "S102",
+    name: "Priya Verma",
+    email: "priya.verma@university.edu",
+    department: "Data Science",
+    semester: 5,
+    cgpa: 9.2,
+    enrolledCourses: ["CS501", "DS503"],
+    address: { city: "Bengaluru", state: "Karnataka", zip: "560001" },
+    active: true
+  },
+  {
+    studentId: "S103",
+    name: "Rohan Iyer",
+    email: "rohan.iyer@university.edu",
+    department: "Computer Science",
+    semester: 3,
+    cgpa: 7.4,
+    enrolledCourses: ["CS502"],
+    address: { city: "Chennai", state: "Tamil Nadu", zip: "600001" },
+    active: true
+  },
+  {
+    studentId: "S104",
+    name: "Neha Patel",
+    email: "neha.patel@university.edu",
+    department: "Data Science",
+    semester: 7,
+    cgpa: 8.5,
+    enrolledCourses: ["DS503", "CS501"],
+    address: { city: "Ahmedabad", state: "Gujarat", zip: "380001" },
+    active: false
+  },
+  {
+    studentId: "S105",
+    name: "Vikram Singh",
+    email: "vikram.singh@university.edu",
+    department: "Information Technology",
+    semester: 5,
+    cgpa: 8.1,
+    enrolledCourses: ["CS501"],
+    address: { city: "Jaipur", state: "Rajasthan", zip: "302001" },
+    active: true
+  }
+])
+
+// -----------------------------------------------------------------------------
+// [R] READ OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) Find one student by ID with projection
+db.students.findOne(
+  { studentId: "S101" },
+  { _id: 0, name: 1, cgpa: 1, enrolledCourses: 1 }
+)
+
+// 2) Active students with CGPA >= 8.5, sorted descending
+db.students.find(
+  { active: true, cgpa: { $gte: 8.5 } },
+  { _id: 0, studentId: 1, name: 1, department: 1, cgpa: 1 }
+).sort({ cgpa: -1 })
+
+// 3) Count students enrolled in CS501
+db.students.countDocuments({ enrolledCourses: "CS501" })
+
+// 4) Top 2 CS501 students by CGPA
+db.students.find(
+  { enrolledCourses: "CS501" },
+  { _id: 0, studentId: 1, name: 1, cgpa: 1 }
+).sort({ cgpa: -1 }).limit(2)
+
+// 5) Nested embedded document query (dot notation)
+db.students.find(
+  { "address.city": "Pune" },
+  { _id: 0, studentId: 1, name: 1, address: 1 }
+)
+
+// -----------------------------------------------------------------------------
+// [U] UPDATE OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) Update S101 CGPA, nested city, and add DS503 without duplicates ($addToSet)
+db.students.updateOne(
+  { studentId: "S101" },
+  {
+    $set: { cgpa: 9.1, "address.city": "Mumbai" },
+    $addToSet: { enrolledCourses: "DS503" }
+  }
+)
+
+// 2) Promote all active semester 5 students to semester 6 ($inc)
+db.students.updateMany(
+  { active: true, semester: 5 },
+  { $inc: { semester: 1 } }
+)
+
+// 3) Remove CS502 from Rohan Iyer's enrolledCourses ($pull)
+db.students.updateOne(
+  { studentId: "S103" },
+  { $pull: { enrolledCourses: "CS502" } }
+)
+
+// 4) Increment CS501 enrolledCount by 2 ($inc)
+db.courses.updateOne(
+  { courseCode: "CS501" },
+  { $inc: { enrolledCount: 2 } }
+)
+
+// -----------------------------------------------------------------------------
+// [D] DELETE OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) Delete inactive student S104
+db.students.deleteOne({ studentId: "S104", active: false })
+
+// 2) Delete students with no enrolled courses ($size)
+db.students.deleteMany({ enrolledCourses: { $size: 0 } })
+
+// Verify final state
+db.students.countDocuments()
+db.courses.countDocuments()
+db.students.find(
+  {},
+  { _id: 0, studentId: 1, name: 1, semester: 1, cgpa: 1, enrolledCourses: 1 }
+).sort({ studentId: 1 })
