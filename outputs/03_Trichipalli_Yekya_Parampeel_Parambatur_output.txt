@@ -1,0 +1,90 @@
+test> use Trichipalli_Yekya_Parampeel_Parambatur
+switched to db Trichipalli_Yekya_Parampeel_Parambatur
+
+--- [C] CREATE (MQL: insertMany) ---
+Trichipalli_Yekya_Parampeel_Parambatur> db.patients.insertMany([ ...4 patients: P201..P204... ])
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('676d8c30f1a2b3c4d5e80101'),
+    '1': ObjectId('676d8c30f1a2b3c4d5e80102'),
+    '2': ObjectId('676d8c30f1a2b3c4d5e80103'),
+    '3': ObjectId('676d8c30f1a2b3c4d5e80104')
+  }
+}
+Trichipalli_Yekya_Parampeel_Parambatur> db.appointments.insertMany([ ...4 appointments: APT-901..APT-904... ])
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('676d8c30f1a2b3c4d5e80201'),
+    '1': ObjectId('676d8c30f1a2b3c4d5e80202'),
+    '2': ObjectId('676d8c30f1a2b3c4d5e80203'),
+    '3': ObjectId('676d8c30f1a2b3c4d5e80204')
+  }
+}
+
+--- [R] READ (MQL: $in, ISODate, $exists) ---
+Trichipalli_Yekya_Parampeel_Parambatur> db.patients.find(
+...   { admitted: true, ward: { $in: [ 'Cardiology', 'Orthopedics' ] } },
+...   { _id: 0, patientId: 1, name: 1, age: 1, bloodGroup: 1, ward: 1 }).sort({ age: -1 })
+[
+  { patientId: 'P204', name: 'Arjun Malhotra', age: 65, bloodGroup: 'AB+', ward: 'Cardiology' },
+  { patientId: 'P202', name: 'Rajesh Gupta', age: 58, bloodGroup: 'A+', ward: 'Orthopedics' },
+  { patientId: 'P201', name: 'Sunita Reddy', age: 42, bloodGroup: 'O+', ward: 'Cardiology' }
+]
+
+Trichipalli_Yekya_Parampeel_Parambatur> db.appointments.find(
+...   { status: 'scheduled', date: { $gte: ISODate('2026-12-27T00:00:00Z') } },
+...   { _id: 0, apptId: 1, patientId: 1, doctor: 1, date: 1, status: 1 }).sort({ date: 1 })
+[
+  { apptId: 'APT-901', patientId: 'P201', doctor: 'Dr. Siddharth Rao', date: ISODate('2026-12-27T09:30:00.000Z'), status: 'scheduled' },
+  { apptId: 'APT-904', patientId: 'P204', doctor: 'Dr. Siddharth Rao', date: ISODate('2026-12-28T10:00:00.000Z'), status: 'scheduled' }
+]
+
+Trichipalli_Yekya_Parampeel_Parambatur> db.patients.find(
+...   { 'allergies.0': { $exists: true } }, { _id: 0, patientId: 1, name: 1, allergies: 1 })
+[
+  { patientId: 'P201', name: 'Sunita Reddy', allergies: [ 'Penicillin' ] },
+  { patientId: 'P203', name: 'Maya Krishnan', allergies: [ 'Dust' ] },
+  { patientId: 'P204', name: 'Arjun Malhotra', allergies: [ 'Sulfa' ] }
+]
+
+--- [U] UPDATE (MQL: $push, $set, $unset, replaceOne) ---
+Trichipalli_Yekya_Parampeel_Parambatur> db.patients.updateOne(
+...   { patientId: 'P202' }, { $push: { allergies: 'Aspirin' }, $set: { ward: 'Physiotherapy' } })
+{ acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
+
+Trichipalli_Yekya_Parampeel_Parambatur> db.patients.updateOne(
+...   { patientId: 'P201' }, { $set: { admitted: false }, $unset: { contact: '' } })
+{ acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
+
+Trichipalli_Yekya_Parampeel_Parambatur> db.appointments.replaceOne({ apptId: 'APT-901' }, {
+...   apptId: 'APT-901', patientId: 'P201', doctor: 'Dr. Anjali Sen',
+...   department: 'Cardiology', date: ISODate('2026-12-29T11:30:00Z'), fee: 1000, status: 'rescheduled'
+... })
+{ acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
+
+--- [D] DELETE (MQL: findOneAndDelete, deleteOne) ---
+Trichipalli_Yekya_Parampeel_Parambatur> db.appointments.findOneAndDelete({ status: 'cancelled' })
+{
+  _id: ObjectId('676d8c30f1a2b3c4d5e80203'),
+  apptId: 'APT-903',
+  patientId: 'P202',
+  doctor: 'Dr. Vivek Menon',
+  department: 'Orthopedics',
+  date: ISODate('2026-12-26T15:00:00.000Z'),
+  fee: 700,
+  status: 'cancelled'
+}
+
+Trichipalli_Yekya_Parampeel_Parambatur> db.patients.deleteOne({ patientId: 'P203', admitted: false })
+{ acknowledged: true, deletedCount: 1 }
+
+--- FINAL STATE: Trichipalli_Yekya_Parampeel_Parambatur ---
+Trichipalli_Yekya_Parampeel_Parambatur> db.patients.find(
+...   {}, { _id: 0, patientId: 1, name: 1, allergies: 1, ward: 1, admitted: 1 }).sort({ patientId: 1 })
+[
+  { patientId: 'P201', name: 'Sunita Reddy', allergies: [ 'Penicillin' ], ward: 'Cardiology', admitted: false },
+  { patientId: 'P202', name: 'Rajesh Gupta', allergies: [ 'Aspirin' ], ward: 'Physiotherapy', admitted: true },
+  { patientId: 'P204', name: 'Arjun Malhotra', allergies: [ 'Sulfa' ], ward: 'Cardiology', admitted: true }
+]
