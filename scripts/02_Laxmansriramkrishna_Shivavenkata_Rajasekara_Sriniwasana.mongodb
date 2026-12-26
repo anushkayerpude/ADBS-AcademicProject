@@ -1,0 +1,182 @@
+// =============================================================================
+// Database 2: Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana
+// Display Name: Laxmansriramkrishna Shivavenkata Rajasekara Sriniwasana
+// Domain      : E-Commerce Order & Inventory System (products, orders)
+// Language    : Pure MQL (MongoDB Query Language)
+// Note        : Spaces replaced with '_' because MongoDB forbids spaces in DB
+//               names (55 bytes; within MongoDB's 64-byte limit).
+// =============================================================================
+
+// Select / create database
+use Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana
+
+// Reset collections (optional - for clean re-runs)
+db.products.drop()
+db.orders.drop()
+
+// -----------------------------------------------------------------------------
+// [C] CREATE OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) insertMany - Insert 5 products
+db.products.insertMany([
+  {
+    sku: "PROD-101",
+    name: "Mechanical Keyboard",
+    category: "Electronics",
+    price: 3499,
+    stock: 25,
+    rating: 4.6,
+    tags: ["gaming", "usb-c", "rgb"]
+  },
+  {
+    sku: "PROD-102",
+    name: "Wireless Mouse",
+    category: "Electronics",
+    price: 1299,
+    stock: 40,
+    rating: 4.4,
+    tags: ["wireless", "ergonomic"]
+  },
+  {
+    sku: "PROD-103",
+    name: "Ergonomic Office Chair",
+    category: "Furniture",
+    price: 12500,
+    stock: 8,
+    rating: 4.8,
+    tags: ["office", "lumbar"]
+  },
+  {
+    sku: "PROD-104",
+    name: "USB-C Docking Hub",
+    category: "Accessories",
+    price: 2499,
+    stock: 0,
+    rating: 4.1,
+    tags: ["usb-c", "hdmi"]
+  },
+  {
+    sku: "PROD-105",
+    name: "27-inch IPS Monitor",
+    category: "Electronics",
+    price: 16999,
+    stock: 12,
+    rating: 4.7,
+    tags: ["display", "1440p"]
+  }
+])
+
+// 2) insertMany - Insert 3 orders
+db.orders.insertMany([
+  {
+    orderId: "ORD-5001",
+    customer: "Ananya Rao",
+    items: [
+      { sku: "PROD-101", qty: 1, unitPrice: 3499 },
+      { sku: "PROD-102", qty: 2, unitPrice: 1299 }
+    ],
+    totalAmount: 6097,
+    status: "pending",
+    orderDate: ISODate("2026-12-20T10:15:00Z")
+  },
+  {
+    orderId: "ORD-5002",
+    customer: "Kabir Mehta",
+    items: [
+      { sku: "PROD-103", qty: 1, unitPrice: 12500 }
+    ],
+    totalAmount: 12500,
+    status: "shipped",
+    orderDate: ISODate("2026-12-18T14:30:00Z")
+  },
+  {
+    orderId: "ORD-5003",
+    customer: "Sneha Joshi",
+    items: [
+      { sku: "PROD-104", qty: 1, unitPrice: 2499 }
+    ],
+    totalAmount: 2499,
+    status: "cancelled",
+    orderDate: ISODate("2026-12-15T08:45:00Z")
+  }
+])
+
+// -----------------------------------------------------------------------------
+// [R] READ OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) In-stock Electronics priced between 1000 and 5000
+db.products.find(
+  { category: "Electronics", stock: { $gt: 0 }, price: { $gte: 1000, $lte: 5000 } },
+  { _id: 0, sku: 1, name: 1, price: 1, stock: 1 }
+).sort({ price: 1 })
+
+// 2) Top 2 highest-rated products (pagination: sort + skip + limit)
+db.products.find(
+  {},
+  { _id: 0, sku: 1, name: 1, price: 1, rating: 1 }
+).sort({ rating: -1 }).skip(0).limit(2)
+
+// 3) Orders containing PROD-101 OR totalAmount >= 10000 ($or)
+db.orders.find(
+  { $or: [{ "items.sku": "PROD-101" }, { totalAmount: { $gte: 10000 } }] },
+  { _id: 0, orderId: 1, customer: 1, totalAmount: 1, status: 1 }
+)
+
+// -----------------------------------------------------------------------------
+// [U] UPDATE OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) Apply 10% discount to all Electronics ($mul)
+db.products.updateMany(
+  { category: "Electronics" },
+  { $mul: { price: 0.9 } }
+)
+
+// 2) Decrement stock of PROD-101 atomically and return updated document
+db.products.findOneAndUpdate(
+  { sku: "PROD-101" },
+  { $inc: { stock: -1 } },
+  { returnDocument: "after", projection: { _id: 0, sku: 1, name: 1, stock: 1 } }
+)
+
+// 3) Transition order ORD-5001 from pending to shipped ($set)
+db.orders.updateOne(
+  { orderId: "ORD-5001" },
+  { $set: { status: "shipped" } }
+)
+
+// 4) Upsert new product PROD-106 if it does not exist
+db.products.updateOne(
+  { sku: "PROD-106" },
+  {
+    $set: {
+      name: "Laptop Stand",
+      category: "Accessories",
+      price: 1599,
+      stock: 18,
+      rating: 4.5,
+      tags: ["aluminum", "portable"]
+    }
+  },
+  { upsert: true }
+)
+
+// -----------------------------------------------------------------------------
+// [D] DELETE OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) Delete all cancelled orders
+db.orders.deleteMany({ status: "cancelled" })
+
+// 2) Delete out-of-stock product (stock = 0)
+db.products.deleteOne({ stock: 0 })
+
+// Verify final state
+db.products.countDocuments()
+db.orders.countDocuments()
+db.orders.find(
+  {},
+  { _id: 0, orderId: 1, customer: 1, totalAmount: 1, status: 1 }
+).sort({ orderId: 1 })
