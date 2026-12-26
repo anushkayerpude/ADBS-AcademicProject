@@ -1,0 +1,83 @@
+test> use Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya
+switched to db Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya
+
+--- [C] CREATE (MQL: insertMany, insertOne) ---
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.courses.insertMany([ ...3 courses... ])
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('676d8a10f1a2b3c4d5e60101'),
+    '1': ObjectId('676d8a10f1a2b3c4d5e60102'),
+    '2': ObjectId('676d8a10f1a2b3c4d5e60103')
+  }
+}
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.students.insertOne({
+...   studentId: 'S101', name: 'Aarav Sharma', ...
+... })
+{ acknowledged: true, insertedId: ObjectId('676d8a10f1a2b3c4d5e60201') }
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.students.insertMany([ ...4 students: S102..S105... ])
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('676d8a10f1a2b3c4d5e60202'),
+    '1': ObjectId('676d8a10f1a2b3c4d5e60203'),
+    '2': ObjectId('676d8a10f1a2b3c4d5e60204'),
+    '3': ObjectId('676d8a10f1a2b3c4d5e60205')
+  }
+}
+
+--- [R] READ (MQL: findOne, find, sort, limit, countDocuments) ---
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.students.findOne(
+...   { studentId: 'S101' }, { _id: 0, name: 1, cgpa: 1, enrolledCourses: 1 })
+{ name: 'Aarav Sharma', cgpa: 8.9, enrolledCourses: [ 'CS501', 'CS502' ] }
+
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.students.find(
+...   { active: true, cgpa: { $gte: 8.5 } },
+...   { _id: 0, studentId: 1, name: 1, department: 1, cgpa: 1 }).sort({ cgpa: -1 })
+[
+  { studentId: 'S102', name: 'Priya Verma', department: 'Data Science', cgpa: 9.2 },
+  { studentId: 'S101', name: 'Aarav Sharma', department: 'Computer Science', cgpa: 8.9 }
+]
+
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.students.countDocuments({ enrolledCourses: 'CS501' })
+4
+
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.students.find(
+...   { 'address.city': 'Pune' }, { _id: 0, studentId: 1, name: 1, address: 1 })
+[
+  { studentId: 'S101', name: 'Aarav Sharma', address: { city: 'Pune', state: 'Maharashtra', zip: '411001' } }
+]
+
+--- [U] UPDATE (MQL: updateOne, updateMany, $set, $addToSet, $inc, $pull) ---
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.students.updateOne(
+...   { studentId: 'S101' },
+...   { $set: { cgpa: 9.1, 'address.city': 'Mumbai' }, $addToSet: { enrolledCourses: 'DS503' } })
+{ acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
+
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.students.updateMany(
+...   { active: true, semester: 5 }, { $inc: { semester: 1 } })
+{ acknowledged: true, insertedId: null, matchedCount: 3, modifiedCount: 3, upsertedCount: 0 }
+
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.students.updateOne(
+...   { studentId: 'S103' }, { $pull: { enrolledCourses: 'CS502' } })
+{ acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
+
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.courses.updateOne(
+...   { courseCode: 'CS501' }, { $inc: { enrolledCount: 2 } })
+{ acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
+
+--- [D] DELETE (MQL: deleteOne, deleteMany) ---
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.students.deleteOne({ studentId: 'S104', active: false })
+{ acknowledged: true, deletedCount: 1 }
+
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.students.deleteMany({ enrolledCourses: { $size: 0 } })
+{ acknowledged: true, deletedCount: 1 }
+
+--- FINAL STATE: Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya ---
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.students.find(
+...   {}, { _id: 0, studentId: 1, name: 1, semester: 1, cgpa: 1, enrolledCourses: 1 }).sort({ studentId: 1 })
+[
+  { studentId: 'S101', name: 'Aarav Sharma', semester: 6, cgpa: 9.1, enrolledCourses: [ 'CS501', 'CS502', 'DS503' ] },
+  { studentId: 'S102', name: 'Priya Verma', semester: 6, cgpa: 9.2, enrolledCourses: [ 'CS501', 'DS503' ] },
+  { studentId: 'S105', name: 'Vikram Singh', semester: 6, cgpa: 8.1, enrolledCourses: [ 'CS501' ] }
+]
