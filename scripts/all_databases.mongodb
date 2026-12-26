@@ -1,0 +1,31 @@
+// =============================================================================
+// Combined Pure MQL Script — Verify All 4 Databases
+// Usage: mongosh < scripts/01_Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya.mongodb
+// =============================================================================
+
+// List all databases on server
+show dbs
+
+// 1) Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya
+use Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya
+show collections
+db.courses.countDocuments()
+db.students.countDocuments()
+
+// 2) Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana
+use Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana
+show collections
+db.products.countDocuments()
+db.orders.countDocuments()
+
+// 3) Trichipalli_Yekya_Parampeel_Parambatur
+use Trichipalli_Yekya_Parampeel_Parambatur
+show collections
+db.patients.countDocuments()
+db.appointments.countDocuments()
+
+// 4) Chinnaswami_Muthuswami_Venugopal_Iyer
+use Chinnaswami_Muthuswami_Venugopal_Iyer
+show collections
+db.books.countDocuments()
+db.members.countDocuments()
