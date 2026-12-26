@@ -3,30 +3,40 @@ Connecting to: mongodb://127.0.0.1:27017/?directConnection=true
 Using MongoDB: 8.0.x (expected MQL output)
 
 test> show dbs
-Chinnaswami_Muthuswami_Venugopal_Iyer                     144.00 KiB
-Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana   144.00 KiB
-Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya           144.00 KiB
-Trichipalli_Yekya_Parampeel_Parambatur                    144.00 KiB
-admin                                                      40.00 KiB
-config                                                     72.00 KiB
-local                                                      40.00 KiB
+admin            40.00 KiB
+config           72.00 KiB
+ecommerce_db    144.00 KiB
+hospital_db     144.00 KiB
+library_db      144.00 KiB
+local            40.00 KiB
+university_db   144.00 KiB
 
-test> use Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya
-switched to db Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya
-Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> show collections
+test> use university_db
+switched to db university_db
+university_db> show collections
 courses
 students
-Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.courses.countDocuments()
+university_db> db.courses.countDocuments()
 3
-Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.students.countDocuments()
+university_db> db.students.countDocuments()
 3
 
+university_db> use ecommerce_db
+switched to db ecommerce_db
+ecommerce_db> show collections
+orders
+products
+ecommerce_db> db.products.countDocuments()
+5
+ecommerce_db> db.orders.countDocuments()
+2
+
 === SUMMARY: ALL 4 DATABASES (MQL) ===
-+---------------------------------------------------------+------------------------+------------+------+
-| Database                                                | Collections            | Final Docs | CRUD |
-+---------------------------------------------------------+------------------------+------------+------+
-| Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya         | courses, students      | 3, 3       | CRUD |
-| Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana | orders, products       | 2, 5       | CRUD |
-| Trichipalli_Yekya_Parampeel_Parambatur                  | appointments, patients | 3, 3       | CRUD |
-| Chinnaswami_Muthuswami_Venugopal_Iyer                   | books, members         | 3, 3       | CRUD |
-+---------------------------------------------------------+------------------------+------------+------+
++---------------+-------------------------+--------------+-------------------+
+| Database      | Collections             | Final Docs   | CRUD Demonstrated |
++---------------+-------------------------+--------------+-------------------+
+| university_db | courses, students       | 3, 3         | C, R, U, D        |
+| ecommerce_db  | orders, products        | 2, 5         | C, R, U, D        |
+| hospital_db   | appointments, patients  | 3, 3         | C, R, U, D        |
+| library_db    | books, members          | 3, 3         | C, R, U, D        |
++---------------+-------------------------+--------------+-------------------+

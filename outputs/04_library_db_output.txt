@@ -1,8 +1,8 @@
-test> use Chinnaswami_Muthuswami_Venugopal_Iyer
-switched to db Chinnaswami_Muthuswami_Venugopal_Iyer
+test> use library_db
+switched to db library_db
 
 --- [C] CREATE (MQL: insertMany) ---
-Chinnaswami_Muthuswami_Venugopal_Iyer> db.books.insertMany([ ...4 books... ])
+library_db> db.books.insertMany([ ...4 books... ])
 {
   acknowledged: true,
   insertedIds: {
@@ -12,7 +12,7 @@ Chinnaswami_Muthuswami_Venugopal_Iyer> db.books.insertMany([ ...4 books... ])
     '3': ObjectId('676d8d40f1a2b3c4d5e90104')
   }
 }
-Chinnaswami_Muthuswami_Venugopal_Iyer> db.members.insertMany([ ...3 members: M301..M303... ])
+library_db> db.members.insertMany([ ...3 members: M301..M303... ])
 {
   acknowledged: true,
   insertedIds: {
@@ -23,24 +23,18 @@ Chinnaswami_Muthuswami_Venugopal_Iyer> db.members.insertMany([ ...3 members: M30
 }
 
 --- [R] READ (MQL: $regex, $gt, $elemMatch) ---
-Chinnaswami_Muthuswami_Venugopal_Iyer> db.books.find(
-...   { title: { $regex: 'data', $options: 'i' } },
-...   { _id: 0, isbn: 1, title: 1, author: 1, copiesAvailable: 1 })
+library_db> db.books.find({ title: { $regex: 'data', $options: 'i' } }, { _id: 0, isbn: 1, title: 1, author: 1, copiesAvailable: 1 })
 [
   { isbn: '978-1491950357', title: 'Designing Data-Intensive Applications', author: 'Martin Kleppmann', copiesAvailable: 2 }
 ]
 
-Chinnaswami_Muthuswami_Venugopal_Iyer> db.books.find(
-...   { year: { $gt: 2010 }, copiesAvailable: { $gt: 0 } },
-...   { _id: 0, title: 1, year: 1, copiesAvailable: 1 }).sort({ year: -1 })
+library_db> db.books.find({ year: { $gt: 2010 }, copiesAvailable: { $gt: 0 } }, { _id: 0, title: 1, year: 1, copiesAvailable: 1 }).sort({ year: -1 })
 [
   { title: 'Effective Java', year: 2018, copiesAvailable: 4 },
   { title: 'Designing Data-Intensive Applications', year: 2017, copiesAvailable: 2 }
 ]
 
-Chinnaswami_Muthuswami_Venugopal_Iyer> db.members.find(
-...   { borrowedBooks: { $elemMatch: { isbn: '978-1491950357' } } },
-...   { _id: 0, memberId: 1, name: 1, membership: 1, borrowedBooks: 1 })
+library_db> db.members.find({ borrowedBooks: { $elemMatch: { isbn: '978-1491950357' } } }, { _id: 0, memberId: 1, name: 1, membership: 1, borrowedBooks: 1 })
 [
   {
     memberId: 'M301',
@@ -54,36 +48,31 @@ Chinnaswami_Muthuswami_Venugopal_Iyer> db.members.find(
 ]
 
 --- [U] UPDATE (MQL: $inc, $push, $set, $pop, $rename) ---
-Chinnaswami_Muthuswami_Venugopal_Iyer> db.books.updateOne(
-...   { isbn: '978-0134685991', copiesAvailable: { $gt: 0 } }, { $inc: { copiesAvailable: -1 } })
+library_db> db.books.updateOne({ isbn: '978-0134685991', copiesAvailable: { $gt: 0 } }, { $inc: { copiesAvailable: -1 } })
 { acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
 
-Chinnaswami_Muthuswami_Venugopal_Iyer> db.members.updateOne(
-...   { memberId: 'M303' }, { $push: { borrowedBooks: { isbn: '978-0134685991', dueDate: '2027-01-12' } } })
+library_db> db.members.updateOne({ memberId: 'M303' }, { $push: { borrowedBooks: { isbn: '978-0134685991', dueDate: '2027-01-12' } } })
 { acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
 
-Chinnaswami_Muthuswami_Venugopal_Iyer> db.members.updateOne(
-...   { memberId: 'M302' }, { $set: { finesDue: 0 }, $pop: { borrowedBooks: 1 } })
+library_db> db.members.updateOne({ memberId: 'M302' }, { $set: { finesDue: 0 }, $pop: { borrowedBooks: 1 } })
 { acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
 
-Chinnaswami_Muthuswami_Venugopal_Iyer> db.members.updateMany({}, { $rename: { finesDue: 'pendingFine' } })
+library_db> db.members.updateMany({}, { $rename: { finesDue: 'pendingFine' } })
 { acknowledged: true, insertedId: null, matchedCount: 3, modifiedCount: 3, upsertedCount: 0 }
 
 --- [D] DELETE (MQL: deleteOne) ---
-Chinnaswami_Muthuswami_Venugopal_Iyer> db.books.deleteOne({ copiesAvailable: 0 })
+library_db> db.books.deleteOne({ copiesAvailable: 0 })
 { acknowledged: true, deletedCount: 1 }
 
---- FINAL STATE: Chinnaswami_Muthuswami_Venugopal_Iyer ---
-Chinnaswami_Muthuswami_Venugopal_Iyer> db.books.find(
-...   {}, { _id: 0, title: 1, genre: 1, copiesAvailable: 1 }).sort({ title: 1 })
+--- FINAL STATE: library_db ---
+library_db> db.books.find({}, { _id: 0, title: 1, genre: 1, copiesAvailable: 1 }).sort({ title: 1 })
 [
   { title: 'Clean Code', genre: 'Software Engineering', copiesAvailable: 3 },
   { title: 'Designing Data-Intensive Applications', genre: 'Databases', copiesAvailable: 2 },
   { title: 'Effective Java', genre: 'Programming', copiesAvailable: 3 }
 ]
 
-Chinnaswami_Muthuswami_Venugopal_Iyer> db.members.find(
-...   {}, { _id: 0, memberId: 1, name: 1, membership: 1, pendingFine: 1 }).sort({ memberId: 1 })
+library_db> db.members.find({}, { _id: 0, memberId: 1, name: 1, membership: 1, pendingFine: 1 }).sort({ memberId: 1 })
 [
   { memberId: 'M301', name: 'Divya Nair', membership: 'premium', pendingFine: 0 },
   { memberId: 'M302', name: 'Siddharth Jain', membership: 'standard', pendingFine: 0 },

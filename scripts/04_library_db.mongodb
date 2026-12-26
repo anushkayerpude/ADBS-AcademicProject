@@ -1,14 +1,11 @@
 // =============================================================================
-// Database 4: Chinnaswami_Muthuswami_Venugopal_Iyer
-// Display Name: Chinnaswami Muthuswami Venugopal Iyer
-// Domain      : Digital Library Management System (books, members)
-// Language    : Pure MQL (MongoDB Query Language)
-// Note        : Spaces replaced with '_' because MongoDB forbids spaces in DB
-//               names (37 bytes; within MongoDB's 64-byte limit).
+// Database 4: library_db (Digital Library Management System)
+// Language  : Pure MQL (MongoDB Query Language)
+// Collections: books, members
 // =============================================================================
 
 // Select / create database
-use Chinnaswami_Muthuswami_Venugopal_Iyer
+use library_db
 
 // Reset collections (optional - for clean re-runs)
 db.books.drop()
@@ -154,3 +151,4 @@ db.members.find({}, { _id: 0, memberId: 1, name: 1, membership: 1, pendingFine: 
 // Optional lab cleanup commands:
 // db.books.drop()
 // db.dropDatabase()
+

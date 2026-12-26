@@ -1,14 +1,11 @@
 // =============================================================================
-// Database 1: Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya
-// Display Name: Prabhakarna Sripalawardhana Atapattu Jayasuriya
-// Domain      : University Management System (courses, students)
-// Language    : Pure MQL (MongoDB Query Language)
-// Note        : Spaces replaced with '_' because MongoDB forbids spaces in DB
-//               names (47 bytes; within MongoDB's 64-byte limit).
+// Database 1: university_db (University Management System)
+// Language  : Pure MQL (MongoDB Query Language)
+// Collections: courses, students
 // =============================================================================
 
 // Select / create database
-use Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya
+use university_db
 
 // Reset collections (optional - for clean re-runs)
 db.courses.drop()
@@ -52,8 +49,8 @@ db.courses.insertMany([
 // 2) insertOne - Insert 1 student
 db.students.insertOne({
   studentId: "S101",
-  name: "Aarav Sharma",
-  email: "aarav.sharma@university.edu",
+  name: "Prabhakarna Sripalawardhana Atapattu Jayasuriya",
+  email: "prabhakarna.jayasuriya@university.edu",
   department: "Computer Science",
   semester: 5,
   cgpa: 8.9,
@@ -66,8 +63,8 @@ db.students.insertOne({
 db.students.insertMany([
   {
     studentId: "S102",
-    name: "Priya Verma",
-    email: "priya.verma@university.edu",
+    name: "Laxmansriramkrishna Shivavenkata Rajasekara Sriniwasana",
+    email: "laxmansriramkrishna.sriniwasana@university.edu",
     department: "Data Science",
     semester: 5,
     cgpa: 9.2,
@@ -77,8 +74,8 @@ db.students.insertMany([
   },
   {
     studentId: "S103",
-    name: "Rohan Iyer",
-    email: "rohan.iyer@university.edu",
+    name: "Trichipalli Yekya Parampeel Parambatur",
+    email: "trichipalli.parambatur@university.edu",
     department: "Computer Science",
     semester: 3,
     cgpa: 7.4,
@@ -88,8 +85,8 @@ db.students.insertMany([
   },
   {
     studentId: "S104",
-    name: "Neha Patel",
-    email: "neha.patel@university.edu",
+    name: "Chinnaswami Muthuswami Venugopal Iyer",
+    email: "chinnaswami.iyer@university.edu",
     department: "Data Science",
     semester: 7,
     cgpa: 8.5,
@@ -160,7 +157,7 @@ db.students.updateMany(
   { $inc: { semester: 1 } }
 )
 
-// 3) Remove CS502 from Rohan Iyer's enrolledCourses ($pull)
+// 3) Remove CS502 from Trichipalli Yekya Parampeel Parambatur's courses ($pull)
 db.students.updateOne(
   { studentId: "S103" },
   { $pull: { enrolledCourses: "CS502" } }
@@ -176,7 +173,7 @@ db.courses.updateOne(
 // [D] DELETE OPERATIONS
 // -----------------------------------------------------------------------------
 
-// 1) Delete inactive student S104
+// 1) Delete inactive student S104 (Chinnaswami Muthuswami Venugopal Iyer)
 db.students.deleteOne({ studentId: "S104", active: false })
 
 // 2) Delete students with no enrolled courses ($size)

@@ -1,14 +1,11 @@
 // =============================================================================
-// Database 3: Trichipalli_Yekya_Parampeel_Parambatur
-// Display Name: Trichipalli Yekya Parampeel Parambatur
-// Domain      : Hospital Patient & Appointment System (patients, appointments)
-// Language    : Pure MQL (MongoDB Query Language)
-// Note        : Spaces replaced with '_' because MongoDB forbids spaces in DB
-//               names (38 bytes; within MongoDB's 64-byte limit).
+// Database 3: hospital_db (Hospital Patient & Appointment System)
+// Language  : Pure MQL (MongoDB Query Language)
+// Collections: patients, appointments
 // =============================================================================
 
 // Select / create database
-use Trichipalli_Yekya_Parampeel_Parambatur
+use hospital_db
 
 // Reset collections (optional - for clean re-runs)
 db.patients.drop()
@@ -177,3 +174,4 @@ db.patients.find(
   {},
   { _id: 0, patientId: 1, name: 1, allergies: 1, ward: 1, admitted: 1 }
 ).sort({ patientId: 1 })
+

@@ -1,8 +1,8 @@
-test> use Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana
-switched to db Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana
+test> use ecommerce_db
+switched to db ecommerce_db
 
 --- [C] CREATE (MQL: insertMany) ---
-Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.products.insertMany([ ...5 products... ])
+ecommerce_db> db.products.insertMany([ ...5 products: PROD-101..PROD-105... ])
 {
   acknowledged: true,
   insertedIds: {
@@ -13,7 +13,7 @@ Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.products.insertMany(
     '4': ObjectId('676d8b20f1a2b3c4d5e70105')
   }
 }
-Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.orders.insertMany([ ...3 orders... ])
+ecommerce_db> db.orders.insertMany([ ...3 orders: ORD-5001..ORD-5003... ])
 {
   acknowledged: true,
   insertedIds: {
@@ -24,61 +24,52 @@ Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.orders.insertMany([ 
 }
 
 --- [R] READ (MQL: $gt, $gte, $lte, $or, skip, limit) ---
-Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.products.find(
-...   { category: 'Electronics', stock: { $gt: 0 }, price: { $gte: 1000, $lte: 5000 } },
+ecommerce_db> db.products.find({ category: 'Electronics', stock: { $gt: 0 }, price: { $gte: 1000, $lte: 5000 } },
 ...   { _id: 0, sku: 1, name: 1, price: 1, stock: 1 }).sort({ price: 1 })
 [
   { sku: 'PROD-102', name: 'Wireless Mouse', price: 1299, stock: 40 },
   { sku: 'PROD-101', name: 'Mechanical Keyboard', price: 3499, stock: 25 }
 ]
 
-Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.products.find(
-...   {}, { _id: 0, sku: 1, name: 1, price: 1, rating: 1 }).sort({ rating: -1 }).skip(0).limit(2)
+ecommerce_db> db.products.find({}, { _id: 0, sku: 1, name: 1, price: 1, rating: 1 }).sort({ rating: -1 }).skip(0).limit(2)
 [
   { sku: 'PROD-103', name: 'Ergonomic Office Chair', price: 12500, rating: 4.8 },
   { sku: 'PROD-105', name: '27-inch IPS Monitor', price: 16999, rating: 4.7 }
 ]
 
-Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.orders.find(
-...   { $or: [ { 'items.sku': 'PROD-101' }, { totalAmount: { $gte: 10000 } } ] },
-...   { _id: 0, orderId: 1, customer: 1, totalAmount: 1, status: 1 })
+ecommerce_db> db.orders.find({ $or: [ { 'items.sku': 'PROD-101' }, { totalAmount: { $gte: 10000 } } ] }, { _id: 0, orderId: 1, customer: 1, totalAmount: 1, status: 1 })
 [
   { orderId: 'ORD-5001', customer: 'Ananya Rao', totalAmount: 6097, status: 'pending' },
   { orderId: 'ORD-5002', customer: 'Kabir Mehta', totalAmount: 12500, status: 'shipped' }
 ]
 
 --- [U] UPDATE (MQL: $mul, findOneAndUpdate, $inc, $set, upsert) ---
-Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.products.updateMany(
-...   { category: 'Electronics' }, { $mul: { price: 0.9 } })
+ecommerce_db> db.products.updateMany({ category: 'Electronics' }, { $mul: { price: 0.9 } })
 { acknowledged: true, insertedId: null, matchedCount: 3, modifiedCount: 3, upsertedCount: 0 }
 
-Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.products.findOneAndUpdate(
-...   { sku: 'PROD-101' }, { $inc: { stock: -1 } },
+ecommerce_db> db.products.findOneAndUpdate({ sku: 'PROD-101' }, { $inc: { stock: -1 } },
 ...   { returnDocument: 'after', projection: { _id: 0, sku: 1, name: 1, stock: 1 } })
 { sku: 'PROD-101', name: 'Mechanical Keyboard', stock: 24 }
 
-Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.orders.updateOne(
-...   { orderId: 'ORD-5001' }, { $set: { status: 'shipped' } })
+ecommerce_db> db.orders.updateOne({ orderId: 'ORD-5001' }, { $set: { status: 'shipped' } })
 { acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
 
-Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.products.updateOne(
-...   { sku: 'PROD-106' },
+ecommerce_db> db.products.updateOne({ sku: 'PROD-106' },
 ...   { $set: { name: 'Laptop Stand', category: 'Accessories', price: 1599, stock: 18, rating: 4.5 } },
 ...   { upsert: true })
 { acknowledged: true, insertedId: ObjectId('676d8b20f1a2b3c4d5e70106'), matchedCount: 0, modifiedCount: 0, upsertedCount: 1 }
 
 --- [D] DELETE (MQL: deleteMany, deleteOne) ---
-Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.orders.deleteMany({ status: 'cancelled' })
+ecommerce_db> db.orders.deleteMany({ status: 'cancelled' })
 { acknowledged: true, deletedCount: 1 }
 
-Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.products.deleteOne({ stock: 0 })
+ecommerce_db> db.products.deleteOne({ stock: 0 })
 { acknowledged: true, deletedCount: 1 }
 
---- FINAL STATE: Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana ---
-Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.products.countDocuments()
+--- FINAL STATE: ecommerce_db ---
+ecommerce_db> db.products.countDocuments()
 5
-Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana> db.orders.find(
-...   {}, { _id: 0, orderId: 1, customer: 1, totalAmount: 1, status: 1 }).sort({ orderId: 1 })
+ecommerce_db> db.orders.find({}, { _id: 0, orderId: 1, customer: 1, totalAmount: 1, status: 1 }).sort({ orderId: 1 })
 [
   { orderId: 'ORD-5001', customer: 'Ananya Rao', totalAmount: 6097, status: 'shipped' },
   { orderId: 'ORD-5002', customer: 'Kabir Mehta', totalAmount: 12500, status: 'shipped' }

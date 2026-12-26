@@ -1,8 +1,8 @@
-test> use Trichipalli_Yekya_Parampeel_Parambatur
-switched to db Trichipalli_Yekya_Parampeel_Parambatur
+test> use hospital_db
+switched to db hospital_db
 
 --- [C] CREATE (MQL: insertMany) ---
-Trichipalli_Yekya_Parampeel_Parambatur> db.patients.insertMany([ ...4 patients: P201..P204... ])
+hospital_db> db.patients.insertMany([ ...4 patients: P201..P204... ])
 {
   acknowledged: true,
   insertedIds: {
@@ -12,7 +12,7 @@ Trichipalli_Yekya_Parampeel_Parambatur> db.patients.insertMany([ ...4 patients: 
     '3': ObjectId('676d8c30f1a2b3c4d5e80104')
   }
 }
-Trichipalli_Yekya_Parampeel_Parambatur> db.appointments.insertMany([ ...4 appointments: APT-901..APT-904... ])
+hospital_db> db.appointments.insertMany([ ...4 appointments: APT-901..APT-904... ])
 {
   acknowledged: true,
   insertedIds: {
@@ -24,8 +24,7 @@ Trichipalli_Yekya_Parampeel_Parambatur> db.appointments.insertMany([ ...4 appoin
 }
 
 --- [R] READ (MQL: $in, ISODate, $exists) ---
-Trichipalli_Yekya_Parampeel_Parambatur> db.patients.find(
-...   { admitted: true, ward: { $in: [ 'Cardiology', 'Orthopedics' ] } },
+hospital_db> db.patients.find({ admitted: true, ward: { $in: [ 'Cardiology', 'Orthopedics' ] } },
 ...   { _id: 0, patientId: 1, name: 1, age: 1, bloodGroup: 1, ward: 1 }).sort({ age: -1 })
 [
   { patientId: 'P204', name: 'Arjun Malhotra', age: 65, bloodGroup: 'AB+', ward: 'Cardiology' },
@@ -33,16 +32,14 @@ Trichipalli_Yekya_Parampeel_Parambatur> db.patients.find(
   { patientId: 'P201', name: 'Sunita Reddy', age: 42, bloodGroup: 'O+', ward: 'Cardiology' }
 ]
 
-Trichipalli_Yekya_Parampeel_Parambatur> db.appointments.find(
-...   { status: 'scheduled', date: { $gte: ISODate('2026-12-27T00:00:00Z') } },
+hospital_db> db.appointments.find({ status: 'scheduled', date: { $gte: ISODate('2026-12-27T00:00:00Z') } },
 ...   { _id: 0, apptId: 1, patientId: 1, doctor: 1, date: 1, status: 1 }).sort({ date: 1 })
 [
   { apptId: 'APT-901', patientId: 'P201', doctor: 'Dr. Siddharth Rao', date: ISODate('2026-12-27T09:30:00.000Z'), status: 'scheduled' },
   { apptId: 'APT-904', patientId: 'P204', doctor: 'Dr. Siddharth Rao', date: ISODate('2026-12-28T10:00:00.000Z'), status: 'scheduled' }
 ]
 
-Trichipalli_Yekya_Parampeel_Parambatur> db.patients.find(
-...   { 'allergies.0': { $exists: true } }, { _id: 0, patientId: 1, name: 1, allergies: 1 })
+hospital_db> db.patients.find({ 'allergies.0': { $exists: true } }, { _id: 0, patientId: 1, name: 1, allergies: 1 })
 [
   { patientId: 'P201', name: 'Sunita Reddy', allergies: [ 'Penicillin' ] },
   { patientId: 'P203', name: 'Maya Krishnan', allergies: [ 'Dust' ] },
@@ -50,22 +47,20 @@ Trichipalli_Yekya_Parampeel_Parambatur> db.patients.find(
 ]
 
 --- [U] UPDATE (MQL: $push, $set, $unset, replaceOne) ---
-Trichipalli_Yekya_Parampeel_Parambatur> db.patients.updateOne(
-...   { patientId: 'P202' }, { $push: { allergies: 'Aspirin' }, $set: { ward: 'Physiotherapy' } })
+hospital_db> db.patients.updateOne({ patientId: 'P202' }, { $push: { allergies: 'Aspirin' }, $set: { ward: 'Physiotherapy' } })
 { acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
 
-Trichipalli_Yekya_Parampeel_Parambatur> db.patients.updateOne(
-...   { patientId: 'P201' }, { $set: { admitted: false }, $unset: { contact: '' } })
+hospital_db> db.patients.updateOne({ patientId: 'P201' }, { $set: { admitted: false }, $unset: { contact: '' } })
 { acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
 
-Trichipalli_Yekya_Parampeel_Parambatur> db.appointments.replaceOne({ apptId: 'APT-901' }, {
+hospital_db> db.appointments.replaceOne({ apptId: 'APT-901' }, {
 ...   apptId: 'APT-901', patientId: 'P201', doctor: 'Dr. Anjali Sen',
 ...   department: 'Cardiology', date: ISODate('2026-12-29T11:30:00Z'), fee: 1000, status: 'rescheduled'
 ... })
 { acknowledged: true, insertedId: null, matchedCount: 1, modifiedCount: 1, upsertedCount: 0 }
 
 --- [D] DELETE (MQL: findOneAndDelete, deleteOne) ---
-Trichipalli_Yekya_Parampeel_Parambatur> db.appointments.findOneAndDelete({ status: 'cancelled' })
+hospital_db> db.appointments.findOneAndDelete({ status: 'cancelled' })
 {
   _id: ObjectId('676d8c30f1a2b3c4d5e80203'),
   apptId: 'APT-903',
@@ -77,12 +72,11 @@ Trichipalli_Yekya_Parampeel_Parambatur> db.appointments.findOneAndDelete({ statu
   status: 'cancelled'
 }
 
-Trichipalli_Yekya_Parampeel_Parambatur> db.patients.deleteOne({ patientId: 'P203', admitted: false })
+hospital_db> db.patients.deleteOne({ patientId: 'P203', admitted: false })
 { acknowledged: true, deletedCount: 1 }
 
---- FINAL STATE: Trichipalli_Yekya_Parampeel_Parambatur ---
-Trichipalli_Yekya_Parampeel_Parambatur> db.patients.find(
-...   {}, { _id: 0, patientId: 1, name: 1, allergies: 1, ward: 1, admitted: 1 }).sort({ patientId: 1 })
+--- FINAL STATE: hospital_db ---
+hospital_db> db.patients.find({}, { _id: 0, patientId: 1, name: 1, allergies: 1, ward: 1, admitted: 1 }).sort({ patientId: 1 })
 [
   { patientId: 'P201', name: 'Sunita Reddy', allergies: [ 'Penicillin' ], ward: 'Cardiology', admitted: false },
   { patientId: 'P202', name: 'Rajesh Gupta', allergies: [ 'Aspirin' ], ward: 'Physiotherapy', admitted: true },

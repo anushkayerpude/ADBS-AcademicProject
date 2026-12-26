@@ -1,14 +1,11 @@
 // =============================================================================
-// Database 2: Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana
-// Display Name: Laxmansriramkrishna Shivavenkata Rajasekara Sriniwasana
-// Domain      : E-Commerce Order & Inventory System (products, orders)
-// Language    : Pure MQL (MongoDB Query Language)
-// Note        : Spaces replaced with '_' because MongoDB forbids spaces in DB
-//               names (55 bytes; within MongoDB's 64-byte limit).
+// Database 2: ecommerce_db (E-Commerce Order & Inventory System)
+// Language  : Pure MQL (MongoDB Query Language)
+// Collections: products, orders
 // =============================================================================
 
 // Select / create database
-use Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana
+use ecommerce_db
 
 // Reset collections (optional - for clean re-runs)
 db.products.drop()
@@ -180,3 +177,4 @@ db.orders.find(
   {},
   { _id: 0, orderId: 1, customer: 1, totalAmount: 1, status: 1 }
 ).sort({ orderId: 1 })
+

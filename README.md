@@ -2,12 +2,10 @@
 
 A complete, structured academic project demonstrating **Create, Read, Update, and Delete (CRUD)** operations using **pure MQL (MongoDB Query Language)** in `.mongodb` files across **4 MongoDB databases**:
 
-1. **`Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya`** — University Management System (`courses`, `students`)
-2. **`Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana`** — E-Commerce Order & Inventory System (`products`, `orders`)
-3. **`Trichipalli_Yekya_Parampeel_Parambatur`** — Hospital Patient & Appointment System (`patients`, `appointments`)
-4. **`Chinnaswami_Muthuswami_Venugopal_Iyer`** — Digital Library Management System (`books`, `members`)
-
-> **Database Naming Note:** MongoDB does not allow spaces in database names and enforces a **64-byte maximum length**. Spaces in the 4 requested names are replaced with underscores (`_`), keeping every database name 100% valid (47, 55, 38, and 37 bytes respectively).
+1. **`university_db`** — University Management System (`courses`, `students`)
+2. **`ecommerce_db`** — E-Commerce Order & Inventory System (`products`, `orders`)
+3. **`hospital_db`** — Hospital Patient & Appointment System (`patients`, `appointments`)
+4. **`library_db`** — Digital Library Management System (`books`, `members`)
 
 > **Why `.mongodb` / MQL?** MongoDB's native query language is **MQL (MongoDB Query Language)**, which uses JSON/BSON documents and collection commands (`use <db>`, `show dbs`, `db.collection.find(...)`, etc.). Under the hood, `mongosh` runs on a JavaScript runtime, so these files use the `.mongodb` Playground extension in **pure MQL** with zero JavaScript boilerplate (`const`, `printjson`, etc.).
 
@@ -34,34 +32,34 @@ ADBS-AcademicProject/
 ├── README.md
 ├── ASSIGNMENT_REPORT.md
 ├── scripts/
-│   ├── 01_Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya.mongodb
-│   ├── 02_Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana.mongodb
-│   ├── 03_Trichipalli_Yekya_Parampeel_Parambatur.mongodb
-│   ├── 04_Chinnaswami_Muthuswami_Venugopal_Iyer.mongodb
+│   ├── 01_university_db.mongodb
+│   ├── 02_ecommerce_db.mongodb
+│   ├── 03_hospital_db.mongodb
+│   ├── 04_library_db.mongodb
 │   └── all_databases.mongodb
 └── outputs/
     ├── 00_databases_overview.png
     ├── 00_databases_overview.txt
-    ├── 01_Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya_output.png
-    ├── 01_Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya_output.txt
-    ├── 02_Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana_output.png
-    ├── 02_Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana_output.txt
-    ├── 03_Trichipalli_Yekya_Parampeel_Parambatur_output.png
-    ├── 03_Trichipalli_Yekya_Parampeel_Parambatur_output.txt
-    ├── 04_Chinnaswami_Muthuswami_Venugopal_Iyer_output.png
-    └── 04_Chinnaswami_Muthuswami_Venugopal_Iyer_output.txt
+    ├── 01_university_db_output.png
+    ├── 01_university_db_output.txt
+    ├── 02_ecommerce_db_output.png
+    ├── 02_ecommerce_db_output.txt
+    ├── 03_hospital_db_output.png
+    ├── 03_hospital_db_output.txt
+    ├── 04_library_db_output.png
+    └── 04_library_db_output.txt
 ```
 
 ---
 
 ## Databases & CRUD Coverage Matrix
 
-| # | Database Name (MongoDB-valid) | Bytes | Domain | Collections | Initial → Final Docs | Key Operators Demonstrated |
-| :- | :--- | :---: | :--- | :--- | :---: | :--- |
-| 1 | `Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya` | 47 | University | `courses`, `students` | (3, 5) → (3, 3) | `insertOne`, `insertMany`, `$gte`, dot-notation, `sort`, `limit`, `$set`, `$addToSet`, `$inc`, `$pull`, `$size` |
-| 2 | `Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana` | 55 | E-Commerce | `products`, `orders` | (5, 3) → (5, 2) | `$gt`, `$gte`, `$lte`, `$or`, `skip`, `limit`, `$mul`, `findOneAndUpdate`, `upsert: true`, `deleteMany` |
-| 3 | `Trichipalli_Yekya_Parampeel_Parambatur` | 38 | Hospital | `patients`, `appointments` | (4, 4) → (3, 3) | `$in`, `ISODate` range, `$exists`, `$push`, `$unset`, `replaceOne`, `findOneAndDelete` |
-| 4 | `Chinnaswami_Muthuswami_Venugopal_Iyer` | 37 | Library | `books`, `members` | (4, 3) → (3, 3) | `$regex` (`i`), `$elemMatch`, `$inc`, `$push`, `$pop`, `$rename`, `deleteOne` |
+| # | Database | Collections | Initial → Final Docs | Key Operators Demonstrated |
+| :- | :--- | :--- | :---: | :--- |
+| 1 | `university_db` | `courses`, `students` | (3, 5) → (3, 3) | `insertOne`, `insertMany`, `$gte`, dot-notation, `sort`, `limit`, `$set`, `$addToSet`, `$inc`, `$pull`, `$size` |
+| 2 | `ecommerce_db` | `products`, `orders` | (5, 3) → (5, 2) | `$gt`, `$gte`, `$lte`, `$or`, `skip`, `limit`, `$mul`, `findOneAndUpdate`, `upsert: true`, `deleteMany` |
+| 3 | `hospital_db` | `patients`, `appointments` | (4, 4) → (3, 3) | `$in`, `ISODate` range, `$exists`, `$push`, `$unset`, `replaceOne`, `findOneAndDelete` |
+| 4 | `library_db` | `books`, `members` | (4, 3) → (3, 3) | `$regex` (`i`), `$elemMatch`, `$inc`, `$push`, `$pop`, `$rename`, `deleteOne` |
 
 ---
 
@@ -73,11 +71,16 @@ ADBS-AcademicProject/
 
 ## Database Schemas & Expected Outputs
 
-### 1. `Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya` — University Management System
+### 1. `university_db` — University Management System
 
-- **Display Name:** Prabhakarna Sripalawardhana Atapattu Jayasuriya
 - **Collections:** `students` (embedded `address`, `enrolledCourses` array), `courses`
-- **MQL File:** [01_Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya.mongodb](scripts/01_Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya.mongodb)
+- **MQL File:** [01_university_db.mongodb](scripts/01_university_db.mongodb)
+- **Sample Students:**
+  - `S101` — Prabhakarna Sripalawardhana Atapattu Jayasuriya
+  - `S102` — Laxmansriramkrishna Shivavenkata Rajasekara Sriniwasana
+  - `S103` — Trichipalli Yekya Parampeel Parambatur
+  - `S104` — Chinnaswami Muthuswami Venugopal Iyer
+  - `S105` — Vikram Singh
 
 ```mermaid
 erDiagram
@@ -104,15 +107,14 @@ erDiagram
     STUDENTS }o--o{ COURSES : enrolls_in
 ```
 
-![Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya CRUD Output](outputs/01_Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya_output.png)
+![university_db CRUD Output](outputs/01_university_db_output.png)
 
 ---
 
-### 2. `Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana` — E-Commerce Order & Inventory System
+### 2. `ecommerce_db` — E-Commerce Order & Inventory System
 
-- **Display Name:** Laxmansriramkrishna Shivavenkata Rajasekara Sriniwasana
 - **Collections:** `products` (`sku`, `price`, `stock`, `rating`, `tags`), `orders` (embedded `items[]` subdocuments, `orderDate`)
-- **MQL File:** [02_Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana.mongodb](scripts/02_Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana.mongodb)
+- **MQL File:** [02_ecommerce_db.mongodb](scripts/02_ecommerce_db.mongodb)
 
 ```mermaid
 erDiagram
@@ -136,15 +138,14 @@ erDiagram
     ORDERS }o--|{ PRODUCTS : contains
 ```
 
-![Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana CRUD Output](outputs/02_Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana_output.png)
+![ecommerce_db CRUD Output](outputs/02_ecommerce_db_output.png)
 
 ---
 
-### 3. `Trichipalli_Yekya_Parampeel_Parambatur` — Hospital Patient & Appointment System
+### 3. `hospital_db` — Hospital Patient & Appointment System
 
-- **Display Name:** Trichipalli Yekya Parampeel Parambatur
 - **Collections:** `patients` (`patientId`, `bloodGroup`, `allergies[]`, `ward`, `admitted`), `appointments` (`apptId`, `patientId`, `doctor`, `date`, `fee`, `status`)
-- **MQL File:** [03_Trichipalli_Yekya_Parampeel_Parambatur.mongodb](scripts/03_Trichipalli_Yekya_Parampeel_Parambatur.mongodb)
+- **MQL File:** [03_hospital_db.mongodb](scripts/03_hospital_db.mongodb)
 
 ```mermaid
 erDiagram
@@ -170,15 +171,14 @@ erDiagram
     PATIENTS ||--o{ APPOINTMENTS : schedules
 ```
 
-![Trichipalli_Yekya_Parampeel_Parambatur CRUD Output](outputs/03_Trichipalli_Yekya_Parampeel_Parambatur_output.png)
+![hospital_db CRUD Output](outputs/03_hospital_db_output.png)
 
 ---
 
-### 4. `Chinnaswami_Muthuswami_Venugopal_Iyer` — Digital Library Management System
+### 4. `library_db` — Digital Library Management System
 
-- **Display Name:** Chinnaswami Muthuswami Venugopal Iyer
 - **Collections:** `books` (`isbn`, `title`, `author`, `genre`, `year`, `copiesTotal`, `copiesAvailable`), `members` (`memberId`, `membership`, `borrowedBooks[]`, `pendingFine`)
-- **MQL File:** [04_Chinnaswami_Muthuswami_Venugopal_Iyer.mongodb](scripts/04_Chinnaswami_Muthuswami_Venugopal_Iyer.mongodb)
+- **MQL File:** [04_library_db.mongodb](scripts/04_library_db.mongodb)
 
 ```mermaid
 erDiagram
@@ -201,7 +201,7 @@ erDiagram
     MEMBERS }o--o{ BOOKS : borrows
 ```
 
-![Chinnaswami_Muthuswami_Venugopal_Iyer CRUD Output](outputs/04_Chinnaswami_Muthuswami_Venugopal_Iyer_output.png)
+![library_db CRUD Output](outputs/04_library_db_output.png)
 
 ---
 
@@ -211,10 +211,10 @@ If you have MongoDB Server and `mongosh` installed (e.g., via Homebrew on macOS:
 
 ```bash
 # Pipe any pure MQL file directly into mongosh
-mongosh < scripts/01_Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya.mongodb
-mongosh < scripts/02_Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana.mongodb
-mongosh < scripts/03_Trichipalli_Yekya_Parampeel_Parambatur.mongodb
-mongosh < scripts/04_Chinnaswami_Muthuswami_Venugopal_Iyer.mongodb
+mongosh < scripts/01_university_db.mongodb
+mongosh < scripts/02_ecommerce_db.mongodb
+mongosh < scripts/03_hospital_db.mongodb
+mongosh < scripts/04_library_db.mongodb
 
 # Verify all 4 databases together
 mongosh < scripts/all_databases.mongodb
