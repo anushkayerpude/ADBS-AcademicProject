@@ -1,0 +1,179 @@
+// =============================================================================
+// Database 3: Trichipalli_Yekya_Parampeel_Parambatur
+// Display Name: Trichipalli Yekya Parampeel Parambatur
+// Domain      : Hospital Patient & Appointment System (patients, appointments)
+// Language    : Pure MQL (MongoDB Query Language)
+// Note        : Spaces replaced with '_' because MongoDB forbids spaces in DB
+//               names (38 bytes; within MongoDB's 64-byte limit).
+// =============================================================================
+
+// Select / create database
+use Trichipalli_Yekya_Parampeel_Parambatur
+
+// Reset collections (optional - for clean re-runs)
+db.patients.drop()
+db.appointments.drop()
+
+// -----------------------------------------------------------------------------
+// [C] CREATE OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) insertMany - Register 4 patients
+db.patients.insertMany([
+  {
+    patientId: "P201",
+    name: "Sunita Reddy",
+    age: 42,
+    bloodGroup: "O+",
+    allergies: ["Penicillin"],
+    ward: "Cardiology",
+    admitted: true,
+    contact: "+91-9820111101"
+  },
+  {
+    patientId: "P202",
+    name: "Rajesh Gupta",
+    age: 58,
+    bloodGroup: "A+",
+    allergies: [],
+    ward: "Orthopedics",
+    admitted: true,
+    contact: "+91-9820111102"
+  },
+  {
+    patientId: "P203",
+    name: "Maya Krishnan",
+    age: 29,
+    bloodGroup: "B+",
+    allergies: ["Dust"],
+    ward: "General",
+    admitted: false,
+    contact: "+91-9820111103"
+  },
+  {
+    patientId: "P204",
+    name: "Arjun Malhotra",
+    age: 65,
+    bloodGroup: "AB+",
+    allergies: ["Sulfa"],
+    ward: "Cardiology",
+    admitted: true,
+    contact: "+91-9820111104"
+  }
+])
+
+// 2) insertMany - Schedule 4 appointments
+db.appointments.insertMany([
+  {
+    apptId: "APT-901",
+    patientId: "P201",
+    doctor: "Dr. Siddharth Rao",
+    department: "Cardiology",
+    date: ISODate("2026-12-27T09:30:00Z"),
+    fee: 800,
+    status: "scheduled"
+  },
+  {
+    apptId: "APT-902",
+    patientId: "P203",
+    doctor: "Dr. Nisha Kapoor",
+    department: "General",
+    date: ISODate("2026-12-24T11:00:00Z"),
+    fee: 500,
+    status: "completed"
+  },
+  {
+    apptId: "APT-903",
+    patientId: "P202",
+    doctor: "Dr. Vivek Menon",
+    department: "Orthopedics",
+    date: ISODate("2026-12-26T15:00:00Z"),
+    fee: 700,
+    status: "cancelled"
+  },
+  {
+    apptId: "APT-904",
+    patientId: "P204",
+    doctor: "Dr. Siddharth Rao",
+    department: "Cardiology",
+    date: ISODate("2026-12-28T10:00:00Z"),
+    fee: 800,
+    status: "scheduled"
+  }
+])
+
+// -----------------------------------------------------------------------------
+// [R] READ OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) Admitted patients in Cardiology or Orthopedics ($in)
+db.patients.find(
+  { admitted: true, ward: { $in: ["Cardiology", "Orthopedics"] } },
+  { _id: 0, patientId: 1, name: 1, age: 1, bloodGroup: 1, ward: 1 }
+).sort({ age: -1 })
+
+// 2) Upcoming scheduled appointments on or after 2026-12-27 (ISODate range)
+db.appointments.find(
+  { status: "scheduled", date: { $gte: ISODate("2026-12-27T00:00:00Z") } },
+  { _id: 0, apptId: 1, patientId: 1, doctor: 1, date: 1, status: 1 }
+).sort({ date: 1 })
+
+// 3) Patients with at least one recorded allergy ($exists)
+db.patients.find(
+  { "allergies.0": { $exists: true } },
+  { _id: 0, patientId: 1, name: 1, allergies: 1 }
+)
+
+// -----------------------------------------------------------------------------
+// [U] UPDATE OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) Add new allergy ($push) and transfer P202 ward ($set)
+db.patients.updateOne(
+  { patientId: "P202" },
+  {
+    $push: { allergies: "Aspirin" },
+    $set: { ward: "Physiotherapy" }
+  }
+)
+
+// 2) Discharge P201 ($set) and remove temporary contact ($unset)
+db.patients.updateOne(
+  { patientId: "P201" },
+  {
+    $set: { admitted: false },
+    $unset: { contact: "" }
+  }
+)
+
+// 3) Replace appointment APT-901 completely (replaceOne)
+db.appointments.replaceOne(
+  { apptId: "APT-901" },
+  {
+    apptId: "APT-901",
+    patientId: "P201",
+    doctor: "Dr. Anjali Sen",
+    department: "Cardiology",
+    date: ISODate("2026-12-29T11:30:00Z"),
+    fee: 1000,
+    status: "rescheduled"
+  }
+)
+
+// -----------------------------------------------------------------------------
+// [D] DELETE OPERATIONS
+// -----------------------------------------------------------------------------
+
+// 1) Find and delete cancelled appointment (findOneAndDelete)
+db.appointments.findOneAndDelete({ status: "cancelled" })
+
+// 2) Delete outpatient record P203 after follow-up (deleteOne)
+db.patients.deleteOne({ patientId: "P203", admitted: false })
+
+// Verify final state
+db.patients.countDocuments()
+db.appointments.countDocuments()
+db.patients.find(
+  {},
+  { _id: 0, patientId: 1, name: 1, allergies: 1, ward: 1, admitted: 1 }
+).sort({ patientId: 1 })
