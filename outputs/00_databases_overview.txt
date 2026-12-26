@@ -1,0 +1,32 @@
+$ mongosh
+Connecting to: mongodb://127.0.0.1:27017/?directConnection=true
+Using MongoDB: 8.0.x (expected MQL output)
+
+test> show dbs
+Chinnaswami_Muthuswami_Venugopal_Iyer                     144.00 KiB
+Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana   144.00 KiB
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya           144.00 KiB
+Trichipalli_Yekya_Parampeel_Parambatur                    144.00 KiB
+admin                                                      40.00 KiB
+config                                                     72.00 KiB
+local                                                      40.00 KiB
+
+test> use Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya
+switched to db Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> show collections
+courses
+students
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.courses.countDocuments()
+3
+Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya> db.students.countDocuments()
+3
+
+=== SUMMARY: ALL 4 DATABASES (MQL) ===
++---------------------------------------------------------+------------------------+------------+------+
+| Database                                                | Collections            | Final Docs | CRUD |
++---------------------------------------------------------+------------------------+------------+------+
+| Prabhakarna_Sripalawardhana_Atapattu_Jayasuriya         | courses, students      | 3, 3       | CRUD |
+| Laxmansriramkrishna_Shivavenkata_Rajasekara_Sriniwasana | orders, products       | 2, 5       | CRUD |
+| Trichipalli_Yekya_Parampeel_Parambatur                  | appointments, patients | 3, 3       | CRUD |
+| Chinnaswami_Muthuswami_Venugopal_Iyer                   | books, members         | 3, 3       | CRUD |
++---------------------------------------------------------+------------------------+------------+------+
